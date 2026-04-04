@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Website images (hero, banners, etc.)
+    match /website-images/{fileName} {
+      // Anyone can read website images
+      allow read: if true;
+      
+      // Only authenticated users with admin email can upload/delete
+      allow write: if request.auth != null && request.auth.token.email == 'admin@dpcg.club';
+    }
+    
+    // Public images (gallery, facilities, events)
+    match /public/{allPaths=**} {
+      // Anyone can read public images
+      allow read: if true;
+      
+      // Only authenticated users can write
+      allow write: if request.auth != null;
+    }
+    
+    // Member profile pictures
+    match /profiles/{memberId}/{fileName} {
+      // Anyone authenticated can read profile pictures
+      allow read: if request.auth != null;
+      
+      // Members can upload their own profile picture or admin can upload any
+      allow write: if request.auth != null && 
+                      (request.auth.uid == memberId || 
+                       request.auth.token.email == 'admin@dpcg.club');
+    }
+    
+    // Facility images
+    match /facilities/{facilityId}/{fileName} {
+      // Anyone can read facility images
+      allow read: if true;
+      
+      // Only authenticated users can manage
+      allow write: if request.auth != null;
+    }
+    
+    // Event images
+    match /events/{eventId}/{fileName} {
+      // Anyone can read event images
+      allow read: if true;
+      
+      // Only authenticated users can manage
+      allow write: if request.auth != null;
+    }
+    
+    // Payment receipts/invoices
+    match /receipts/{memberId}/{fileName} {
+      // Authenticated users can read
+      allow read: if request.auth != null;
+      
+      // Authenticated users can write
+      allow write: if request.auth != null;
+    }
+    
+    // Complaint attachments
+    match /complaints/{complaintId}/{fileName} {
+      // Members and admins can read
+      allow read: if request.auth != null;
+      
+      // Members can upload when creating complaint
+      allow create: if request.auth != null;
+      
+      // Authenticated users can delete
+      allow delete: if request.auth != null;
+    }
+    
+    // Documents (member documents, forms, etc.)
+    match /documents/{memberId}/{fileName} {
+      // Authenticated users can read
+      allow read: if request.auth != null;
+      
+      // Authenticated users can write
+      allow write: if request.auth != null;
+    }
+  }
+}

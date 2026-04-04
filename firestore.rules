@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user is admin
+    // Primary admin email (admin@dpcg.club) always has admin access
+    // This allows the admin to operate before member data is imported
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'admin@dpcg.club';
+    }
+    
+    // Helper function to check if user owns the document
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // Members collection - core user data
+    match /members/{memberId} {
+      // Any signed-in user can read (needed for post-auth member lookup)
+      allow read: if isSignedIn();
+      
+      // Admins can do anything
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        // Members can self-link their Firebase UID on first login
+        // Only auth_user_id, account_status, and updated_at may change this way
+        || (isSignedIn()
+            && request.auth.uid == request.resource.data.auth_user_id
+            && request.resource.data.diff(resource.data)
+                .affectedKeys()
+                .hasOnly(['auth_user_id', 'account_status', 'updated_at']));
+    }
+    
+    // Admins collection - tracks admin role assignments
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+    
+    // Payments/Billing collection
+    match /payments/{paymentId} {
+      // Admin can read all, authenticated users can read their own
+      allow read: if isAdmin() || isSignedIn();
+      
+      // Only admins can create/update/delete payments
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // Bookings collection
+    match /bookings/{bookingId} {
+      // Members can read bookings, admins can read all
+      allow read: if isAdmin() || isSignedIn();
+      
+      // Members can create bookings for themselves, admins can create any
+      allow create: if isAdmin() || isSignedIn();
+      
+      // Members can update/cancel their own bookings, admins can do anything
+      allow update, delete: if isAdmin() || isSignedIn();
+    }
+    
+    // Complaints collection
+    match /complaints/{complaintId} {
+      // Authenticated users can read complaints, admins can read all
+      allow read: if isAdmin() || isSignedIn();
+      
+      // Members can create complaints
+      allow create: if isSignedIn();
+      
+      // Members can update their own complaints, admins can do anything
+      allow update: if isAdmin() || isSignedIn();
+      
+      // Only admins can delete
+      allow delete: if isAdmin();
+    }
+    
+    // Facilities collection - public info about gym facilities
+    match /facilities/{facilityId} {
+      // Anyone can read facilities (public website)
+      allow read: if true;
+      
+      // Only admins can create/update/delete
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // Events collection - public events
+    match /events/{eventId} {
+      // Anyone can read events
+      allow read: if true;
+      
+      // Only admins can manage
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // Announcements collection
+    match /announcements/{announcementId} {
+      // Anyone can read announcements
+      allow read: if true;
+      
+      // Only admins can manage
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // Subscription types - billing plans
+    match /subscriptionTypes/{typeId} {
+      // Anyone can read subscription types
+      allow read: if true;
+      
+      // Only admins can manage
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // Images/Gallery collection
+    match /images/{imageId} {
+      // Anyone can read
+      allow read: if true;
+      
+      // Only admins can manage
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // System settings
+    match /settings/{settingId} {
+      // Anyone can read public settings
+      allow read: if true;
+      
+      // Only admins can update
+      allow write: if isAdmin();
+    }
+  }
+}

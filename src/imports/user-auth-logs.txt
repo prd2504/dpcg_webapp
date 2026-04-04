@@ -1,0 +1,107 @@
+G01680
+MYRA PAGDIWALLA
+Status: active
+Test
+Email (raw): pmehernosh@yahoo.com
+Email (normalized): pmehernosh@yahoo.com
+mbr_code (raw): "G01680"(len=6)
+auth_user_id: 41f611bf-f24d-4c8f-8d9a-c6bca4e54555
+Default password: DPCG@G01680(len=11)
+Mobile: 9987192599
+Password Attempts:
+DPCG@{code} exact: DPCG@G01680
+auth/invalid-credential
+DPCG@{code} lowercase: DPCG@g01680
+auth/invalid-credential
+Fixed: DPCG@2025: DPCG@2025
+auth/invalid-credential
+Mobile: {last4}@DPCG: 2599@DPCG
+auth/invalid-credential
+All passwords failed!
+mbr_code character analysis: G(71) 0(48) 1(49) 6(54) 8(56) 0(48)
+If all attempts show auth/invalid-credential, the Firebase Auth account may not actually exist (auth_user_id in Firestore could be stale).
+G01656
+ZOISH ARETHNA
+Status: active
+Test
+Email (raw): zoish.arethna@gmail.com
+Email (normalized): zoish.arethna@gmail.com
+mbr_code (raw): "G01656"(len=6)
+auth_user_id: 55969eb0-8eed-499b-8cf1-19f640aac58b
+Default password: DPCG@G01656(len=11)
+Mobile: 9029457678
+Password Attempts:
+DPCG@{code} exact: DPCG@G01656
+auth/invalid-credential
+DPCG@{code} lowercase: DPCG@g01656
+auth/invalid-credential
+Fixed: DPCG@2025: DPCG@2025
+auth/invalid-credential
+Mobile: {last4}@DPCG: 7678@DPCG
+auth/invalid-credential
+All passwords failed!
+mbr_code character analysis: G(71) 0(48) 1(49) 6(54) 5(53) 6(54)
+If all attempts show auth/invalid-credential, the Firebase Auth account may not actually exist (auth_user_id in Firestore could be stale).
+O01600
+AIRYAMAN MASTER
+Status: active
+Test
+Email (raw): airyamanmaster4@gmail.com
+Email (normalized): airyamanmaster4@gmail.com
+mbr_code (raw): "O01600"(len=6)
+auth_user_id: 23e65f19-b8e8-4018-bd34-117e7bc4abfd
+Default password: DPCG@O01600(len=11)
+Mobile: 9833421492
+Password Attempts:
+DPCG@{code} exact: DPCG@O01600
+auth/invalid-credential
+DPCG@{code} lowercase: DPCG@o01600
+auth/invalid-credential
+Fixed: DPCG@2025: DPCG@2025
+auth/invalid-credential
+Mobile: {last4}@DPCG: 1492@DPCG
+auth/invalid-credential
+All passwords failed!
+mbr_code character analysis: O(79) 0(48) 1(49) 6(54) 0(48) 0(48)
+If all attempts show auth/invalid-credential, the Firebase Auth account may not actually exist (auth_user_id in Firestore could be stale).
+O00667
+SHERNAZ MISTRY
+Status: Active
+Test
+Email (raw): shernazmistry@yahoo.com
+Email (normalized): shernazmistry@yahoo.com
+mbr_code (raw): "O00667"(len=6)
+auth_user_id: BIZrY7gVkharzyS5tsXxTrbUtQD3
+Default password: DPCG@O00667(len=11)
+Mobile: 9820766417
+Password Attempts:
+DPCG@{code} exact: DPCG@O00667
+SUCCESS (UID: BIZrY7gV...)
+DPCG@{code} lowercase: DPCG@o00667
+pending
+Fixed: DPCG@2025: DPCG@2025
+pending
+Mobile: {last4}@DPCG: 6417@DPCG
+pending
+O01681
+MARK SHAW
+Status: active
+Test
+Email (raw): markshaw9625@gmail.com
+Email (normalized): markshaw9625@gmail.com
+mbr_code (raw): "O01681"(len=6)
+auth_user_id: c417b778-5759-4c02-9be3-56dab01f7398
+Default password: DPCG@O01681(len=11)
+Mobile: 9920190224
+Password Attempts:
+DPCG@{code} exact: DPCG@O01681
+auth/invalid-credential
+DPCG@{code} lowercase: DPCG@o01681
+auth/invalid-credential
+Fixed: DPCG@2025: DPCG@2025
+auth/invalid-credential
+Mobile: {last4}@DPCG: 0224@DPCG
+auth/invalid-credential
+All passwords failed!
+mbr_code character analysis: O(79) 0(48) 1(49) 6(54) 8(56) 1(49)
+If all attempts show auth/invalid-credential, the Firebase Auth account may not actually exist (auth_user_id in Firestore could be stale).
