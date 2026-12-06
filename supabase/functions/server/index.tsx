@@ -407,8 +407,6 @@ app.get("/make-server-34703121/admin/check-firebase-config", async (c) => {
 
     const diagnostics: any = {
       rawLength: raw.length,
-      firstChars: raw.substring(0, 80),
-      lastChars: raw.substring(Math.max(0, raw.length - 80)),
       startsWithBrace: raw.trim().startsWith('{'),
       startsWithQuote: raw.trim().startsWith('"'),
       containsProjectId: raw.includes('project_id'),

@@ -16,42 +16,8 @@ interface ServiceAccount {
   private_key_id: string;
 }
 
-// ── Hardcoded service account (server-side only, never sent to browser) ───────
-// Embedded directly to avoid Supabase secret storage encoding issues.
-const HARDCODED_SERVICE_ACCOUNT: ServiceAccount = {
-  project_id: "dpcg-club",
-  private_key_id: "267b37b575134d141a136321ffb4c6582bf7645f",
-  client_email: "firebase-adminsdk-fbsvc@dpcg-club.iam.gserviceaccount.com",
-  private_key: `-----BEGIN PRIVATE KEY-----
-MIIEuwIBADANBgkqhkiG9w0BAQEFAASCBKUwggShAgEAAoIBAQDx3TyXCdArdb1i
-RJsF3K5D7rcHCvVPTgYNU4NNkEbbuUwdiRRWKulVVfFHe/vMcUuOc35WPNlCaYTL
-xeACh9RToYvutq2t5gfELYcuwzBMKjkIMnKqQy7O5ESNXH+gfSw71/y21lvUoJne
-sJco1ZmUJwnFUM6KmE0LhNexzbkLkuZ6pNmX2uvUm8/Ugdkwqf4LPHmv5lIOsPiA
-4I4j1gg2GjxAztyZ3eE3dJqzrQDj1C7P/xfhv0bnSwgR2tgy6W8p1qJXez6Irztw
-7Dl8lSwGBnhzfUseP02f8JHiw+yuhGgRVRfpbuulsjcW21EMHIzpebAfTKmdbTHD
-pSgn2URrAgMBAAECgf9W0EtEliSwkT0Ts1N/xygbOiI/LAUaHMry4SN5CReCcVWn
-7v3r7+ztQrMC2SiIVelXG+SSZQwIdSzf95hT+t8Cs/mitX2htNMU0F8nMOh6bjuY
-mS2rtqqIQy4fHaKx3AM9d7shc8+7SXhjPXE9U24iFMSl8gX38kEKqIem9TCvS3UF
-b4TklScVNSGamWZfZjvvG5AVzQU/ZtKhJHuEQ/P8et0E+ZA2t5eT+1cCUy7OiVkw
-VypYcZwOQaG4QEhmtrUhRcCTGB8v4VM6grtZ9/FXRRxCx9OqUnPN4zBaGYg2Qh0N
-Zv+u1JikPJbudLobOgCKAAnUBxH1W6eArWXGE3kCgYEA+jrMwSoDJeEfMGL1kLU2
-D75gszv0YdYSTWZw3t6SyM5fjU307rQVGio6S+2kWv9oLfmjDDnMUoZwUEBtAE1E
-07XEXXyhvF0habqwI+JyCW6iIQZrE8KqQGEi0weAoaSu+LnR1ZRbYfP/8ZzJ8GdG
-6iZDeSmJ3eb7MtaL8ET4HycCgYEA93ENYX80M9h7GQEAqhHV6pXjrXYHAM1EZHBH
-cMMGMgMoEJ0/E8G2vszKKzNPnrcUljARYpYntCXLLsC66jNZs7l3guHHKXk/ARR8
-lOcfOFOgYCmVOObGj9WJqcJQTtA40sWDvF44N0a/P2+5zAowCFRiurA8u6eh0TDl
-LpTKex0CgYBzFSnoSOcru665dTnVNNJJSVh19kP93xOJz2xnw9ukSO2/MjRMuDvg
-Tb2EACaPx1llk6M+UzK6XaQ39HltIxxddgJ6sIA9/mMImli6GEI0PlKId8g1TVk5
-xLLcdV3eebwTHnr4DIQ+t5Zly6NAUm9V7wUnK0iB6uJqziuL9FxdDwKBgCIgrpbG
-451O+1Nshvnt8dIkED3pbHfY19j+f2v3ChC1zL3V4lBIRHs2ZZ/luNKML8OzJ4Kw
-cRNwrwBoxp7srC+Uof4kQ8LdnSn5+GDVK8IqDpGUyqcJdVN7QTxvt4HXSC8R3OSL
-HjfJgzEtqLOSqCNN+DwFeKrtKO1gUAvHq9GlAoGBALPsNLiOCgSpYyExTYfSKQ+0
-M0U3PtKxNYtHqB3u1aX9OqFhVPVGx6PJn4hBskJhmNqd4ZjUn6kgfIjtb17RbyUQ
-xqZ/3dLAqm6+fcxvrSp6IiSBogwGbLHYZmd4gR1abTS2fOZ6dZA9clf+st3u14+6
-UdrZXkK3EwhhCxZrVzfY
------END PRIVATE KEY-----
-`,
-};
+// The service account is read from the FIREBASE_SERVICE_ACCOUNT_KEY secret
+// (see parseServiceAccount below). It must never be committed to this repo.
 
 interface FirebaseUserRecord {
   localId: string;       // Firebase UID
@@ -315,7 +281,7 @@ export async function fixFirebaseAccounts(
     displayName?: string;
   }>
 ): Promise<FixAccountResult[]> {
-  const serviceAccount = HARDCODED_SERVICE_ACCOUNT;
+  const serviceAccount = parseServiceAccount();
   const results: FixAccountResult[] = [];
 
   for (const member of members) {
@@ -559,12 +525,10 @@ export async function batchDeleteFirestoreDocuments(
 }
 
 /**
- * Returns the Firebase service account.
- * Uses the hardcoded constant directly — avoids all Supabase secret encoding issues.
- * Falls back to the FIREBASE_SERVICE_ACCOUNT_KEY env var if present and valid.
+ * Returns the Firebase service account from the FIREBASE_SERVICE_ACCOUNT_KEY secret.
+ * Throws if it is missing or invalid, so nothing runs with credentials from code.
  */
 export function parseServiceAccount(): ServiceAccount {
-  // Try env var first (optional override)
   const raw = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_KEY');
   if (raw && raw.trim().startsWith('{') && raw.length > 200) {
     try {
@@ -576,10 +540,10 @@ export function parseServiceAccount(): ServiceAccount {
         console.log('[parseServiceAccount] Using env var service account');
         return parsed;
       }
-    } catch { /* fall through to hardcoded */ }
+    } catch { /* invalid JSON: fall through to the error below */ }
   }
 
-  // Always fall back to hardcoded — guaranteed to work
-  console.log('[parseServiceAccount] Using hardcoded service account for dpcg-club');
-  return HARDCODED_SERVICE_ACCOUNT;
+  // Fail closed: no credentials in code. Set the secret with
+  //   supabase secrets set FIREBASE_SERVICE_ACCOUNT_KEY="$(cat service-account.json)"
+  throw new Error('FIREBASE_SERVICE_ACCOUNT_KEY is missing or invalid; set it as a Supabase secret.');
 }
